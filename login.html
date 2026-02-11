@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вхід — Адмінка</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="auth">
+    <header class="auth__header">
+      <div class="container auth__header-row">
+        <a class="brand" href="#">
+          <span class="brand__text">Сервіс заявок</span>
+        </a>
+
+        <div class="header__meta">
+          <span class="badge badge--muted">Адмін-панель</span>
+
+          <!-- ✅ Theme toggle -->
+          <button class="btn btn--ghost btn--sm theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему">
+            <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+            <span class="theme-toggle__text">Темна</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="auth__main">
+      <section class="auth-card">
+        <h1 class="title">Вхід</h1>
+        <p class="subtitle">Авторизуйся, щоб переглядати та обробляти заявки.</p>
+
+        <!-- action потім на твій php: action="login.php" -->
+        <form class="form" id="loginForm" action="#" method="post" novalidate>
+          <div class="field">
+            <label class="label" for="login">Логін або Email</label>
+            <input class="input" id="login" name="login" type="text" placeholder="admin@university.edu" required />
+          </div>
+
+          <div class="field">
+            <label class="label" for="password">Пароль</label>
+            <input class="input" id="password" name="password" type="password" placeholder="••••••••" required />
+          </div>
+
+          <div class="auth-actions">
+            <button class="btn btn--primary" type="submit">Увійти</button>
+            <a class="btn btn--ghost" href="index.html">Назад до форми</a>
+          </div>
+
+          <div class="note">
+            Якщо немає доступу — звернись до адміністратора системи.
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> Сервіс заявок</span>
+      <span class="footer__dot">•</span>
+      <span>Адмін-доступ</span>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ================= THEME TOGGLE (shared) =================
+    const THEME_KEY = 'tickets_theme_v1';
+    const rootEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function applyTheme(theme){
+      rootEl.setAttribute('data-theme', theme);
+      const isDark = theme === 'dark';
+      themeToggle.querySelector('.theme-toggle__icon').textContent = isDark ? '🌙' : '☀️';
+      themeToggle.querySelector('.theme-toggle__text').textContent = isDark ? 'Темна' : 'Світла';
+      themeToggle.setAttribute('aria-pressed', String(!isDark));
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+
+    themeToggle.addEventListener('click', () => {
+      const current = rootEl.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    });
+
+    // ================= AUTH (PHP) =================
+
+    const form = document.getElementById("loginForm");
+    const loginInput = document.getElementById("login");
+    const passInput = document.getElementById("password");
+
+    // Якщо вже залогінений — перекидаємо в адмінку
+    (function autoRedirect(){
+      const raw = sessionStorage.getItem("auth_user");
+      if (raw) window.location.href = "admin.html";
+    })();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const username = (loginInput.value || "").trim();
+      const password = (passInput.value || "").trim();
+
+      if (!username || !password) {
+        alert("Введіть логін та пароль");
+        return;
+      }
+
+      try {
+        // ВІДПРАВЛЯЄМО НА СЕРВЕР
+        const response = await fetch('api/login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login: username, password: password })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          // Зберігаємо дані користувача, які прислав сервер
+          sessionStorage.setItem("auth_user", JSON.stringify(result.user));
+
+          // Переходимо в адмінку
+          window.location.href = "admin.html";
+        } else {
+          alert(result.message || "Помилка входу");
+        }
+
+      } catch (error) {
+        console.error(error);
+        alert("Помилка з'єднання з сервером");
+      }
+    });
+  </script>
+</body>
+</html>

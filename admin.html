@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Адмінка</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+<div class="admin">
+  <header class="topbar">
+    <div class="container topbar__row">
+      <a class="brand" href="#"><span class="brand__text">Сервіс заявок</span></a>
+
+      <div class="topbar__right">
+        <div class="user">
+          <div class="user__info">
+            <div class="user__name" id="userName">—</div>
+            <div class="user__role" id="userRole">—</div>
+          </div>
+        </div>
+
+        <!-- ✅ Theme toggle -->
+        <button class="btn btn--ghost btn--sm theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему">
+          <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+          <span class="theme-toggle__text">Темна</span>
+        </button>
+
+        <a class="btn btn--ghost btn--sm" href="login.html" id="logoutBtn">Вийти</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="container">
+
+      <!-- Tabs (динамічно) -->
+      <div class="tabs" id="tabs"></div>
+
+      <!-- ===== VIEW: TICKETS ===== -->
+      <section class="view" id="viewTickets">
+        <div class="page-head">
+          <div>
+            <h1 class="title" id="ticketsTitle">Заявки</h1>
+            <p class="subtitle" id="ticketsSub">—</p>
+          </div>
+
+          <div class="tools" id="ticketsTools">
+            <input id="q" class="input input--sm" type="search"
+              placeholder="Пошук: ім'я / телефон / корпус / кабінет / текст..." />
+
+            <select id="statusFilter" class="select select--sm">
+              <option value="all">Усі статуси</option>
+              <option value="new">Нова</option>
+              <option value="work">В процесі</option>
+              <option value="done">Готово</option>
+              <option value="fail">Не виконано</option>
+            </select>
+
+            <select id="assigneeFilter" class="select select--sm" hidden>
+              <option value="all">Усі виконавці</option>
+              <option value="free">Не взято</option>
+            </select>
+
+            <button class="btn btn--ghost btn--sm" id="refresh" type="button">Оновити</button>
+          </div>
+        </div>
+
+        <!-- MAIN: ВІЛЬНІ -->
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title" id="mainTableTitle">Вільні заявки</div>
+            <div class="panel__meta">Знайдено: <strong id="count">0</strong></div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="ticketsTable">
+              <thead>
+              <tr>
+                <th style="width: 50px;">ID</th> <th>Дата</th>
+                <th>Імʼя</th>
+                <th>Телефон</th>
+                <th>Корпус</th>
+                <th>Кабінет</th>
+                <th>Опис</th>
+                <th>Статус</th>
+                <th class="th-actions">Дії</th>
+              </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            <div class="empty" id="emptyState" hidden>Немає заявок</div>
+          </div>
+        </section>
+
+        <!-- ADMIN ONLY: ВСІ В РОБОТІ -->
+        <section class="panel" id="panelInWork" style="margin-top:14px;" hidden>
+          <div class="panel__head">
+            <div class="panel__title">Заявки в роботі (усі)</div>
+            <div class="panel__meta">В роботі: <strong id="inWorkCount">0</strong></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" id="inWorkTable">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Дата</th><th>Імʼя</th><th>Телефон</th>
+                  <th>Корпус</th><th>Кабінет</th><th>Опис</th>
+                  <th>Хто в роботі</th><th>Статус</th><th class="th-actions">Дії</th>
+                </tr>
+              </thead>
+              <tbody id="inWorkTbody"></tbody>
+            </table>
+            <div class="empty" id="inWorkEmpty" hidden>Немає заявок в роботі</div>
+          </div>
+        </section>
+
+        <!-- МОЇ (тільки для воркера) -->
+        <section class="panel" id="panelMy" style="margin-top:14px;">
+          <div class="panel__head">
+            <div class="panel__title" id="myPanelTitle">Мої заявки</div>
+            <div class="panel__meta" id="myPanelMeta">Моїх: <strong id="myCount">0</strong></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" id="myTable">
+              <thead id="myThead"></thead>
+              <tbody id="myTbody"></tbody>
+            </table>
+            <div class="empty" id="myEmpty" hidden>Немає заявок</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ===== VIEW: DEVICES ===== -->
+      <section class="view" id="viewDevices" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="title">Паспорт пристроїв</h1>
+            <p class="subtitle">Пошук по корпусу/кабінету та загальний пошук.</p>
+          </div>
+
+          <div class="tools" style="width:min(720px,100%);">
+            <input id="dBuilding" class="input input--sm" type="search" placeholder="Корпус..." />
+            <input id="dRoom" class="input input--sm" type="search" placeholder="Кабінет..." />
+            <input id="dQ" class="input input--sm" type="search" placeholder="Пошук: тип / модель / інв. № / текст..." />
+            <button class="btn btn--ghost btn--sm" id="dRefresh" type="button">Оновити</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title">Пристрої</div>
+            <div class="panel__meta">Знайдено: <strong id="dCount">0</strong></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" id="devicesTable" style="min-width: 1200px;">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Тип</th><th>Модель</th><th>Інв. №</th><th>Локація</th><th>Характеристики</th>
+                </tr>
+              </thead>
+              <tbody id="dTbody"></tbody>
+            </table>
+            <div class="empty" id="dEmpty" hidden>Нічого не знайдено.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ===== VIEW: HISTORY (ADMIN) ===== -->
+      <section class="view" id="viewHistory" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="title">Журнал подій</h1>
+            <p class="subtitle">Історія дій по заявках.</p>
+          </div>
+
+          <div class="tools" style="width:min(760px,100%);">
+            <input id="hQ" class="input input--sm" type="search" placeholder="Пошук: #заявки / user / коментар..." />
+            <select id="hType" class="select select--sm">
+              <option value="all">Усі події</option>
+              <option value="take">Взято</option>
+              <option value="release">Відпущено</option>
+              <option value="status">Статус</option>
+              <option value="delete">Видалено</option>
+            </select>
+            <button class="btn btn--ghost btn--sm" id="hRefresh" type="button">Оновити</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title">Події</div>
+            <div class="panel__meta">Знайдено: <strong id="hCount">0</strong></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" style="min-width: 1180px;">
+              <thead>
+                <tr>
+                  <th>Час</th><th>Заявка</th><th>Хто</th><th>Дія</th><th>Деталі</th><th>Коментар</th>
+                </tr>
+              </thead>
+              <tbody id="hTbody"></tbody>
+            </table>
+            <div class="empty" id="hEmpty" hidden>Подій поки немає.</div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ===== VIEW: STAFF (ADMIN) ===== -->
+      <section class="view" id="viewStaff" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="title">Персонал</h1>
+            <p class="subtitle">Легкий демо-функціонал на localStorage.</p>
+          </div>
+
+          <div class="tools" style="width:min(760px,100%);">
+            <input id="sUsername" class="input input--sm" type="text" placeholder="Логін" />
+            <input id="sPassword" class="input input--sm" type="text" placeholder="Пароль" />
+            <select id="sRole" class="select select--sm">
+              <option value="2">Працівник</option>
+              <option value="1">Адмін</option>
+            </select>
+            <button class="btn btn--primary btn--sm" id="sAdd" type="button">Додати</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title">Користувачі</div>
+            <div class="panel__meta">Всього: <strong id="sCount">0</strong></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table" style="min-width: 980px;">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Логін</th><th>Пароль</th><th>Роль</th><th class="th-actions">Дії</th>
+                </tr>
+              </thead>
+              <tbody id="sTbody"></tbody>
+            </table>
+            <div class="empty" id="sEmpty" hidden>Немає користувачів.</div>
+          </div>
+        </section>
+      </section>
+
+      <footer class="footer footer--admin">
+        <span>© <span id="year"></span> Сервіс заявок</span>
+        <span class="footer__dot">•</span>
+        <span id="footerRole">—</span>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<!-- STATUS MODAL -->
+<div class="modal" id="statusModal" hidden>
+  <div class="modal__overlay" id="statusOverlay"></div>
+  <div class="modal__box">
+    <div class="modal__head">
+      <div>
+        <div class="modal__title">Зміна статусу</div>
+        <div class="modal__sub">Заявка <strong id="mTicketId"></strong></div>
+      </div>
+      <button class="iconbtn" id="statusClose" type="button">✕</button>
+    </div>
+
+    <div class="modal__body">
+      <div class="field">
+        <label class="label" for="mStatus">Статус</label>
+        <select class="select" id="mStatus">
+          <option value="new">Нова</option>
+          <option value="work">В процесі</option>
+          <option value="done">Готово</option>
+          <option value="fail">Не виконано</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="mComment">Коментар (обовʼязково для “Не виконано”)</label>
+        <textarea class="input" id="mComment" rows="4"
+          placeholder="Причина / коментар (обовʼязково для “Не виконано”)"></textarea>
+        <div class="note" id="mHint"></div>
+      </div>
+
+      <div class="auth-actions">
+        <button class="btn btn--primary" id="mSave" type="button">Зберегти</button>
+        <button class="btn btn--ghost" id="mCancel" type="button">Скасувати</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ================= THEME TOGGLE ================= */
+  const THEME_KEY = 'tickets_theme_v1';
+  const rootEl = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+
+  function applyTheme(theme){
+    rootEl.setAttribute('data-theme', theme);
+    const isDark = theme === 'dark';
+    themeToggle.querySelector('.theme-toggle__icon').textContent = isDark ? '🌙' : '☀️';
+    themeToggle.querySelector('.theme-toggle__text').textContent = isDark ? 'Темна' : 'Світла';
+    themeToggle.setAttribute('aria-pressed', String(!isDark));
+  }
+
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+
+  themeToggle.addEventListener('click', () => {
+    const current = rootEl.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  /* ================= AUTH ================= */
+  const user = JSON.parse(sessionStorage.getItem("auth_user") || "null");
+  if (!user) window.location.href = "login.html";
+
+  document.getElementById('userName').textContent = user.name || user.username;
+  document.getElementById('userRole').textContent = Number(user.role) === 1 ? "Адмін" : "Працівник";
+  document.getElementById('footerRole').textContent = Number(user.role) === 1 ? "Admin" : "Worker";
+
+  document.getElementById('logoutBtn').addEventListener("click", (e) => {
+    e.preventDefault();
+    sessionStorage.removeItem("auth_user");
+    window.location.href = "login.html";
+  });
+
+  const isAdmin = Number(user.role) === 1;
+
+  /* ================= TABS ================= */
+  const tabsEl = document.getElementById("tabs");
+  function buildTabs(){
+    if (isAdmin) {
+      tabsEl.innerHTML = `
+          <button class="tab tab--active" data-tab="tickets" type="button">Заявки</button>
+          <button class="tab" data-tab="devices" type="button">Паспорт пристроїв</button>
+          <button class="tab" data-tab="history" type="button">Історія</button>
+          <button class="tab" data-tab="staff" type="button">Персонал</button>
+        `;
+    } else {
+      tabsEl.innerHTML = `
+          <button class="tab tab--active" data-tab="tickets" type="button">Заявки</button>
+          <button class="tab" data-tab="devices" type="button">Паспорт пристроїв</button>
+        `;
+    }
+
+    tabsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      tabsEl.querySelectorAll(".tab").forEach(b => b.classList.remove("tab--active"));
+      btn.classList.add("tab--active");
+      document.querySelectorAll(".view").forEach(v => v.hidden = true);
+      const tabName = btn.dataset.tab;
+      if (tabName === 'tickets') { document.getElementById("viewTickets").hidden = false; renderTickets(); }
+      else if (tabName === 'devices') { document.getElementById("viewDevices").hidden = false; }
+      else if (tabName === 'history') { document.getElementById("viewHistory").hidden = false; renderHistory(); }
+      else if (tabName === 'staff') { document.getElementById("viewStaff").hidden = false; renderStaff(); }
+    });
+  }
+  buildTabs();
+
+  /* ================= TICKETS LOGIC ================= */
+  const STATUS_LABEL = { new:"Нова", work:"В процесі", done:"Готово", fail:"Не виконано" };
+  function statusClass(st){
+    if (st === 'new') return 'status status--new';
+    if (st === 'work') return 'status status--work';
+    if (st === 'done') return 'status status--done';
+    return 'status status--fail';
+  }
+
+  const norm = (s) => (s || "").toString().toLowerCase().trim();
+  const q = document.getElementById('q');
+  const statusFilter = document.getElementById('statusFilter');
+  const assigneeFilter = document.getElementById('assigneeFilter');
+  const refreshBtn = document.getElementById('refresh');
+  const tbody = document.getElementById('tbody');
+  const inWorkTbody = document.getElementById('inWorkTbody');
+  const myTbody = document.getElementById('myTbody');
+
+  document.getElementById('panelInWork').hidden = !isAdmin;
+  document.getElementById('panelMy').hidden = isAdmin;
+  assigneeFilter.hidden = !isAdmin;
+
+  async function renderTickets() {
+    let list = [];
+    try {
+      const response = await fetch('api/get_tickets.php');
+      const rawData = await response.json();
+      list = rawData.map(item => ({
+        id: item.id,
+        date: item.created_at,
+        fullName: item.full_name,
+        phone: item.phone,
+        building: item.building,
+        room: item.room,
+        description: item.description,
+        status: item.status,
+        assignedTo: item.worker_name
+      }));
+    } catch (error) { console.error(error); return; }
+
+    const query = norm(q.value);
+    const st = statusFilter.value;
+
+    // 1. ТАБЛИЦЯ: ВІЛЬНІ ЗАЯВКИ (8 стовпців)
+    const free = list.filter(t => t.status === 'new').filter(t => {
+      const text = norm([t.id, t.fullName, t.phone, t.building, t.room, t.description].join(" "));
+      const okS = (st === "all") ? true : (t.status === st);
+      return (!query || text.includes(query)) && okS;
+    });
+    tbody.innerHTML = free.map(t => rowFree(t)).join("");
+    document.getElementById('count').textContent = free.length;
+    document.getElementById('emptyState').hidden = free.length > 0;
+
+    // 2. ТАБЛИЦЯ: ЗАЯВКИ В РОБОТІ (10 стовпців для Адміна)
+    if (isAdmin) {
+      const who = assigneeFilter.value;
+      const inWork = list.filter(t => {
+        // Показуємо активні ('work') за замовчуванням
+        if (st === 'all') return t.status === 'work';
+        return t.status === st;
+      }).filter(t => {
+        const text = norm([t.id, t.fullName, t.phone, t.building, t.room, t.description, t.assignedTo].join(" "));
+        const okWho = (who === "all") || (who === "free" ? !t.assignedTo : t.assignedTo === who);
+        return (!query || text.includes(query)) && okWho;
+      });
+
+      // Генеруємо рядок, що відповідає твоїм 10 заголовкам:
+      // ID | Дата | Ім'я | Телефон | Корпус | Кабінет | Опис | Хто в роботі | Статус | Дії
+      inWorkTbody.innerHTML = inWork.map(t => `
+      <tr>
+        <td>#${t.id}</td>
+        <td>${t.date}</td>
+        <td>${t.fullName}</td>
+        <td>${t.phone}</td>
+        <td>${t.building}</td>
+        <td>${t.room}</td>
+        <td class="td-desc">${t.description}</td>
+        <td><strong>${t.assignedTo || '—'}</strong></td>
+        <td><span class="${statusClass(t.status)}">${STATUS_LABEL[t.status]}</span></td>
+        <td class="td-actions">
+          <button class="btn btn--ghost btn--sm js-status" type="button" data-id="${t.id}">Статус</button>
+          <button class="btn btn--ghost btn--sm js-del" type="button" data-id="${t.id}" style="color:var(--danger)">Вид.</button>
+        </td>
+      </tr>
+    `).join("");
+
+      document.getElementById('inWorkCount').textContent = inWork.length;
+      document.getElementById('inWorkEmpty').hidden = inWork.length > 0;
+
+    } else {
+      // 3. ТАБЛИЦЯ: МОЇ ЗАЯВКИ (Для Воркера - 9 стовпців)
+      const mine = list.filter(t => t.assignedTo === user.username).filter(t => {
+        if (st === 'all') return t.status === 'work';
+        return t.status === st;
+      }).filter(t => {
+        const text = norm([t.id, t.fullName, t.phone, t.building, t.room, t.description].join(" "));
+        return (!query || text.includes(query));
+      });
+
+      myTbody.innerHTML = mine.map(t => `
+      <tr>
+        <td>#${t.id}</td>
+        <td>${t.date}</td>
+        <td>${t.fullName}</td>
+        <td>${t.phone}</td>
+        <td>${t.building}</td>
+        <td>${t.room}</td>
+        <td class="td-desc">${t.description}</td>
+        <td><span class="${statusClass(t.status)}">${STATUS_LABEL[t.status]}</span></td>
+        <td class="td-actions">
+          <button class="btn btn--ghost btn--sm js-status" type="button" data-id="${t.id}">Статус</button>
+          <button class="btn btn--ghost btn--sm js-release" type="button" data-id="${t.id}">Відпустити</button>
+        </td>
+      </tr>
+    `).join("");
+
+      document.getElementById('myCount').textContent = mine.length;
+      document.getElementById('myEmpty').hidden = mine.length > 0;
+    }
+  }
+
+  function rowFree(t) {
+    const delBtn = isAdmin
+            ? `<button class="btn btn--ghost btn--sm js-del" type="button" data-id="${t.id}">Видалити</button>`
+            : '';
+
+    // Кількість <td> має бути рівною кількості <th> (9 стовпців)
+    return `
+    <tr data-id="${t.id}">
+      <td>#${t.id}</td> <td>${t.date}</td> <td>${t.fullName}</td> <td>${t.phone}</td> <td>${t.building}</td> <td>${t.room}</td> <td class="td-desc">${t.description}</td> <td><span class="${statusClass(t.status)}">${STATUS_LABEL[t.status]}</span></td> <td class="td-actions"> <button class="btn btn--ghost btn--sm js-take" type="button" data-id="${t.id}">Взяти</button>
+        ${delBtn}
+      </td>
+    </tr>`;
+  }
+
+  async function sendAction(action, id) {
+    if (action === 'delete' && !confirm("Видалити цю заявку?")) return;
+    try {
+      const response = await fetch('api/ticket_actions.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, id, username: user.username })
+      });
+      const res = await response.json();
+      if (res.success) renderTickets();
+    } catch (e) { console.error(e); }
+  }
+
+  async function handleClicks(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (!id) return;
+    if (btn.classList.contains('js-take')) sendAction('take', id);
+    if (btn.classList.contains('js-del')) sendAction('delete', id);
+    if (btn.classList.contains('js-release')) sendAction('release', id);
+    if (btn.classList.contains('js-status')) openStatus(id);
+  }
+
+  tbody.addEventListener("click", handleClicks);
+  inWorkTbody.addEventListener("click", handleClicks);
+  myTbody.addEventListener("click", handleClicks);
+  q.addEventListener("input", renderTickets);
+  statusFilter.addEventListener("change", renderTickets);
+  assigneeFilter.addEventListener("change", renderTickets);
+  refreshBtn.addEventListener("click", renderTickets);
+
+  /* === STATUS MODAL LOGIC === */
+  const statusModal = document.getElementById('statusModal');
+  let currentId = null;
+
+  function openStatus(id){
+    currentId = id;
+    document.getElementById('mTicketId').textContent = "#" + id;
+    document.getElementById('mStatus').value = "work";
+    document.getElementById('mComment').value = "";
+    statusModal.hidden = false;
+  }
+
+  function closeModal(){
+    statusModal.hidden = true;
+    currentId = null;
+  }
+
+  document.getElementById('mCancel').addEventListener("click", closeModal);
+  document.getElementById('statusClose').addEventListener("click", closeModal);
+
+  document.getElementById('mSave').addEventListener("click", async () => {
+    if (!currentId) return;
+    const status = document.getElementById('mStatus').value;
+    const comment = document.getElementById('mComment').value.trim();
+    if (status === "fail" && !comment) {
+      alert("Вкажіть коментар для статусу 'Не виконано'");
+      return;
+    }
+    try {
+      const response = await fetch('api/update_status.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: currentId, status, comment, username: user.username })
+      });
+      const res = await response.json();
+      if (res.success) { closeModal(); renderTickets(); if (!document.getElementById("viewHistory").hidden) renderHistory(); }
+    } catch (e) { console.error(e); }
+  });
+
+  /* === STAFF & HISTORY === */
+  if (isAdmin && document.getElementById('sAdd')) {
+    document.getElementById('sAdd').addEventListener('click', async () => {
+      const username = document.getElementById('sUsername').value.trim();
+      const password = document.getElementById('sPassword').value.trim();
+      const role = document.getElementById('sRole').value;
+      if (!username || !password) { alert("Введіть логін і пароль!"); return; }
+      try {
+        const response = await fetch('api/staff.php', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ action: 'add', username, password, role })
+        });
+        const result = await response.json();
+        if (result.success) { document.getElementById('sUsername').value = ''; document.getElementById('sPassword').value = ''; await renderStaff(); }
+        else { alert("Помилка: " + (result.message || "Не вдалося додати")); }
+      } catch (e) { console.error(e); }
+    });
+  }
+
+  async function renderStaff() {
+    if (!isAdmin) return;
+    try {
+      const response = await fetch('api/staff.php');
+      const users = await response.json();
+      document.getElementById('sTbody').innerHTML = users.map(u => `
+        <tr data-id="${u.id}">
+          <td>${u.id}</td><td><strong>${u.username}</strong><br><small>${Number(u.role)===1?'Адмін':'Працівник'}</small></td>
+          <td><input type="password" placeholder="Новий..." class="input input--sm js-pass-input"></td>
+          <td><select class="select select--sm js-role-select"><option value="1" ${Number(u.role)===1?'selected':''}>Адмін</option><option value="2" ${Number(u.role)===2?'selected':''}>Працівник</option></select></td>
+          <td class="td-actions"><button class="btn btn--ghost btn--sm js-save-user" type="button">Зберегти</button><button class="btn btn--ghost btn--sm js-del-user" type="button" style="color:var(--danger)">Видалити</button></td>
+        </tr>`).join("");
+    } catch (e) { console.error(e); }
+  }
+
+  async function renderHistory() {
+    if (!isAdmin) return;
+    try {
+      const response = await fetch('api/get_history.php');
+      const logs = await response.json();
+      const query = norm(document.getElementById('hQ').value);
+      const typeFilter = document.getElementById('hType').value;
+
+      const filteredLogs = logs.filter(log => {
+        const searchableText = norm(['#' + log.ticket_id, log.username, log.ticket_desc, log.comment].join(" "));
+        const matchesQuery = !query || searchableText.includes(query);
+        const matchesType = (typeFilter === 'all') || (typeFilter === 'status' ? log.action_type.startsWith('status:') : log.action_type === typeFilter);
+        return matchesQuery && matchesType;
+      });
+
+      document.getElementById('hTbody').innerHTML = filteredLogs.map(log => `
+        <tr><td>${log.created_at}</td><td>#${log.ticket_id}</td><td><strong>${log.username || 'Система'}</strong></td><td>${translateAction(log.action_type)}</td><td class="td-desc">${log.ticket_desc || '—'}</td><td class="history-comment">${log.comment || '—'}</td></tr>
+      `).join("");
+      document.getElementById('hCount').textContent = filteredLogs.length;
+      document.getElementById('hEmpty').hidden = filteredLogs.length > 0;
+    } catch (e) { console.error(e); }
+  }
+
+  function translateAction(act) {
+    const statusMap = { 'new': 'Нова', 'work': 'В процесі', 'done': 'Готово', 'fail': 'Відхилено' };
+    if (act && act.startsWith('status:')) return `Змінив статус &rarr; <b>${statusMap[act.split(':')[1]] || act.split(':')[1]}</b>`;
+    if (act === 'create') return 'Створено';
+    if (act === 'take') return 'Взяв у роботу';
+    if (act === 'release') return 'Зняв заявку';
+    if (act === 'delete') return '<span style="color:var(--danger)">Видалив</span>';
+    return act;
+  }
+
+  document.getElementById('hRefresh').addEventListener('click', renderHistory);
+  document.getElementById('hQ').addEventListener('input', renderHistory);
+  document.getElementById('hType').addEventListener('change', renderHistory);
+
+  const sTbody = document.getElementById('sTbody');
+  if (sTbody) {
+    sTbody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      const tr = btn.closest('tr'); const id = tr.dataset.id;
+      if (btn.classList.contains('js-save-user')) {
+        const password = tr.querySelector('.js-pass-input').value.trim();
+        const role = tr.querySelector('.js-role-select').value;
+        try {
+          const res = await fetch('api/staff.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ action: 'update', id, password, role }) });
+          if ((await res.json()).success) { alert('Збережено!'); tr.querySelector('.js-pass-input').value = ''; renderStaff(); }
+        } catch (e) { console.error(e); }
+      }
+      if (btn.classList.contains('js-del-user')) {
+        if (!confirm('Видалити?')) return;
+        try {
+          const res = await fetch('api/staff.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ action: 'delete', id }) });
+          if ((await res.json()).success) renderStaff();
+        } catch (e) { console.error(e); }
+      }
+    });
+  }
+
+  renderTickets();
+</script>
+</body>
+</html>

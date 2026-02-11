@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Заявка на ремонт техніки</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="container">
+        <a class="brand" href="#">
+          <span class="brand__text">Сервіс заявок</span>
+        </a>
+
+        <div class="header__meta">
+          <!-- ✅ Toggle theme button -->
+          <button class="btn btn--ghost btn--sm theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему">
+            <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+            <span class="theme-toggle__text">Темна</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="container">
+        <!-- ФОРМА СТВОРЕННЯ ЗАЯВКИ -->
+        <section class="card">
+          <div class="card__head">
+            <h1 class="title">Створити заявку</h1>
+            <p class="subtitle">
+              Заповни форму — майстри побачать заявку і зможуть швидше відреагувати.
+            </p>
+          </div>
+
+          <form class="form" id="createForm" action="#" method="post" novalidate>
+            <div class="grid">
+              <div class="field">
+                <label class="label" for="fullName">Ім’я</label>
+                <input
+                  class="input"
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder="Напр. Іван Петренко"
+                  autocomplete="name"
+                  required
+                />
+                <div class="hint">Як до тебе звертатись.</div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="phone">Номер телефону</label>
+                <input
+                  class="input"
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="+380 67 123 45 67"
+                  autocomplete="tel"
+                  inputmode="tel"
+                  required
+                />
+                <div class="hint">Для уточнень (якщо треба).</div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="building">Назва корпусу</label>
+                <input
+                  class="input"
+                  id="building"
+                  name="building"
+                  type="text"
+                  placeholder="Напр. Корпус А / Головний"
+                  autocomplete="organization"
+                  required
+                />
+                <div class="hint">Вкажи як у розкладі/табличці на вході.</div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="room">Номер кабінету</label>
+                <input
+                  class="input"
+                  id="room"
+                  name="room"
+                  type="text"
+                  placeholder="Напр. 215"
+                  inputmode="numeric"
+                  required
+                />
+                <div class="hint">Можна: 215, 2-15, Лаб. 3 тощо.</div>
+              </div>
+
+              <div class="field field--full">
+                <label class="label" for="description">Опис проблеми</label>
+                <textarea
+                  class="textarea"
+                  id="description"
+                  name="description"
+                  placeholder="Опиши що саме не працює: пристрій, симптоми, коли сталося, що вже пробували..."
+                  rows="6"
+                  required
+                ></textarea>
+                <div class="hint">Чим конкретніше — тим швидше відремонтують.</div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn--primary" type="submit">Надіслати заявку</button>
+              <button class="btn btn--ghost" type="reset">Очистити</button>
+            </div>
+
+            <div class="note">
+              Натискаючи “Надіслати заявку”, ти погоджуєшся на передачу даних технічній службі університету.
+            </div>
+          </form>
+        </section>
+
+        <!-- ПЕРЕВІРКА СТАТУСУ -->
+        <section class="card card--secondary" id="statusCard">
+          <div class="card__head">
+            <h2 class="title title--sm">Перевірити статус заявки</h2>
+            <p class="subtitle">Введи номер талона, який отримав після відправки.</p>
+          </div>
+
+          <form class="form" id="statusForm" action="#" method="get" novalidate>
+            <div class="grid grid--status">
+              <div class="field">
+                <label class="label" for="ticketId">Номер заявки</label>
+                <input class="input" id="ticketId" name="ticketId" type="text" placeholder="Напр. 1024" required />
+                <div class="hint">Можна вводити з решіткою або без: #1024 / 1024.</div>
+              </div>
+
+              <div class="field field--actions">
+                <label class="label label--ghost" aria-hidden="true">.</label>
+                <button class="btn btn--primary" type="submit">Перевірити</button>
+                <button class="btn btn--ghost" type="button" id="fillLast">Підставити останню</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="result" id="statusResult" hidden>
+            <div class="result__row">
+              <div class="result__label">Заявка</div>
+              <div class="result__value"><strong id="rId">—</strong></div>
+            </div>
+
+            <div class="result__row">
+              <div class="result__label">Контакт</div>
+              <div class="result__value" id="rContact">—</div>
+            </div>
+
+            <div class="result__row">
+              <div class="result__label">Локація</div>
+              <div class="result__value" id="rLoc">—</div>
+            </div>
+
+            <div class="result__row">
+              <div class="result__label">Опис</div>
+              <div class="result__value" id="rDesc">—</div>
+            </div>
+
+            <div class="result__row">
+              <div class="result__label">Статус</div>
+              <div class="result__value"><span class="pill" id="rStatus">—</span></div>
+            </div>
+          </div>
+
+          <div class="empty" id="notFound" hidden>
+            Заявку з таким номером не знайдено.
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>© <span id="year"></span> Сервіс заявок</span>
+          <span class="footer__dot">•</span>
+          <span>Внутрішня система університету</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__overlay" id="modalOverlay"></div>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__head">
+        <div>
+          <div class="modal__title" id="modalTitle">Заявку прийнято ✅</div>
+          <div class="modal__sub">Збережи номер талона — він потрібен для перевірки статусу.</div>
+        </div>
+        <button class="iconbtn" id="modalClose" aria-label="Закрити">✕</button>
+      </div>
+
+      <div class="modal__body">
+        <div class="ticket">
+          <div class="ticket__label">Номер заявки</div>
+          <div class="ticket__id" id="modalTicket">#----</div>
+        </div>
+
+        <div class="modal__actions">
+          <button class="btn btn--primary" id="copyTicket" type="button">Скопіювати номер</button>
+          <button class="btn btn--ghost" id="goCheck" type="button">Перевірити статус</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ================= THEME TOGGLE (with localStorage) =================
+    const THEME_KEY = 'tickets_theme_v1';
+    const rootEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+
+    function applyTheme(theme){
+      rootEl.setAttribute('data-theme', theme);
+      const isDark = theme === 'dark';
+
+      // Button UI
+      themeToggle.querySelector('.theme-toggle__icon').textContent = isDark ? '🌙' : '☀️';
+      themeToggle.querySelector('.theme-toggle__text').textContent = isDark ? 'Темна' : 'Світла';
+
+      themeToggle.setAttribute('aria-pressed', String(!isDark));
+    }
+
+    // Init theme (default dark if nothing saved)
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+
+    themeToggle.addEventListener('click', () => {
+      const current = rootEl.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    });
+
+    // ------- DEMO storage (для практики). Потім заміниш на PHP --------
+    const STORAGE_KEY = 'tickets_demo_v1';
+
+    function loadTickets(){
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function saveTickets(list){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    const STATUS_MAP = {
+      new: 'Нова',
+      work: 'В процесі',
+      done: 'Готово',
+      fail: 'Не виконано'
+    };
+
+    function generateId(){
+      const list = loadTickets();
+      const last = list.length ? list[list.length - 1].id : 1023;
+      return last + 1;
+    }
+
+    // ------- Modal helpers -------
+    const modal = document.getElementById('modal');
+    const modalTicket = document.getElementById('modalTicket');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalClose = document.getElementById('modalClose');
+    const copyTicket = document.getElementById('copyTicket');
+    const goCheck = document.getElementById('goCheck');
+
+    let lastCreatedId = null;
+
+    function openModal(id){
+      modalTicket.textContent = `#${id}`;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(){
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    modalOverlay.addEventListener('click', closeModal);
+    modalClose.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+      if (!modal.hidden && e.key === 'Escape') closeModal();
+    });
+
+    copyTicket.addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(String(lastCreatedId));
+        copyTicket.textContent = 'Скопійовано ✅';
+        setTimeout(() => copyTicket.textContent = 'Скопіювати номер', 1200);
+      } catch {
+        alert('Скопіюй вручну: #' + lastCreatedId);
+      }
+    });
+
+    goCheck.addEventListener('click', () => {
+      closeModal();
+      document.getElementById('ticketId').value = lastCreatedId ? String(lastCreatedId) : '';
+      document.getElementById('ticketId').focus();
+      document.getElementById('statusCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // ------- Create ticket -------
+    const createForm = document.getElementById('createForm');
+
+    function normalizePhone(val){
+      return (val || '').toString().trim();
+    }
+
+    createForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const phone = normalizePhone(document.getElementById('phone').value);
+      const building = document.getElementById('building').value.trim();
+      const room = document.getElementById('room').value.trim();
+      const description = document.getElementById('description').value.trim();
+
+      if (!fullName || !phone || !building || !room || !description){
+        alert('Заповни всі поля форми.');
+        return;
+      }
+
+      const id = generateId();
+      const dt = new Date();
+      const date = dt.toLocaleString('uk-UA', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      const ticketData = { fullName, phone, building, room, description };
+
+      try {
+        // ВІДПРАВЛЯЄМО НА PHP
+        const response = await fetch('api/create_ticket.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(ticketData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          lastCreatedId = result.id;
+          openModal(result.id); // Відкриваємо модалку з реальним ID з бази
+          createForm.reset();
+        } else {
+          alert('Помилка: ' + result.message);
+        }
+      } catch (error) {
+        alert('Помилка сервера');
+        console.error(error);
+      }
+    });
+
+    // ------- Check status -------
+    const statusForm = document.getElementById('statusForm');
+    const statusResult = document.getElementById('statusResult');
+    const notFound = document.getElementById('notFound');
+
+    const rId = document.getElementById('rId');
+    const rContact = document.getElementById('rContact');
+    const rLoc = document.getElementById('rLoc');
+    const rDesc = document.getElementById('rDesc');
+    const rStatus = document.getElementById('rStatus');
+
+    function normalizeId(val){
+      return (val || '').toString().replace('#','').trim();
+    }
+
+    function showTicket(t){
+      notFound.hidden = true;
+      statusResult.hidden = false;
+
+      rId.textContent = '#' + t.id;
+      rContact.textContent = `${t.fullName} • ${t.phone}`;
+      rLoc.textContent = `${t.building}, каб. ${t.room}`;
+      rDesc.textContent = t.description;
+
+      const label = STATUS_MAP[t.status] || t.status;
+      rStatus.textContent = label;
+
+      rStatus.className = 'pill';
+      rStatus.classList.add('pill--' + t.status);
+    }
+
+    function showNotFound(){
+      statusResult.hidden = true;
+      notFound.hidden = false;
+    }
+
+    statusForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const input = normalizeId(document.getElementById('ticketId').value);
+      if (!input) return;
+
+      try {
+        // 1. Робимо запит до нашого нового PHP файлу
+        const response = await fetch(`api/check_status.php?id=${input}`);
+        const result = await response.json();
+
+        if (result.found) {
+          // 2. Якщо знайшли — конвертуємо дані для відображення
+          // (Бо в базі full_name, а функція showTicket хоче fullName)
+          const ticketFromDb = result.data;
+
+          const ticketForJs = {
+            id: ticketFromDb.id,
+            fullName: ticketFromDb.full_name, // Мапінг
+            phone: ticketFromDb.phone,
+            building: ticketFromDb.building,
+            room: ticketFromDb.room,
+            description: ticketFromDb.description,
+            status: ticketFromDb.status
+          };
+
+          showTicket(ticketForJs);
+        } else {
+          showNotFound();
+        }
+
+      } catch (error) {
+        console.error(error);
+        alert('Помилка з\'єднання з сервером');
+      }
+    });
+  </script>
+</body>
+</html>
