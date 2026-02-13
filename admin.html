@@ -21,7 +21,6 @@
           </div>
         </div>
 
-        <!-- ✅ Theme toggle -->
         <button class="btn btn--ghost btn--sm theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему">
           <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
           <span class="theme-toggle__text">Темна</span>
@@ -35,56 +34,48 @@
   <main class="content">
     <div class="container">
 
-      <!-- Tabs (динамічно) -->
       <div class="tabs" id="tabs"></div>
 
-      <!-- ===== VIEW: TICKETS ===== -->
       <section class="view" id="viewTickets">
         <div class="page-head">
           <div>
             <h1 class="title" id="ticketsTitle">Заявки</h1>
             <p class="subtitle" id="ticketsSub">—</p>
           </div>
-
           <div class="tools" id="ticketsTools">
-            <input id="q" class="input input--sm" type="search"
-              placeholder="Пошук: ім'я / телефон / корпус / кабінет / текст..." />
-
-            <select id="statusFilter" class="select select--sm">
-              <option value="all">Усі статуси</option>
-              <option value="new">Нова</option>
-              <option value="work">В процесі</option>
-              <option value="done">Готово</option>
-              <option value="fail">Не виконано</option>
-            </select>
-
-            <select id="assigneeFilter" class="select select--sm" hidden>
-              <option value="all">Усі виконавці</option>
-              <option value="free">Не взято</option>
-            </select>
-
             <button class="btn btn--ghost btn--sm" id="refresh" type="button">Оновити</button>
           </div>
         </div>
 
-        <!-- MAIN: ВІЛЬНІ -->
         <section class="panel">
           <div class="panel__head">
             <div class="panel__title" id="mainTableTitle">Вільні заявки</div>
             <div class="panel__meta">Знайдено: <strong id="count">0</strong></div>
           </div>
+
           <div class="table-wrap">
-            <table class="table" id="ticketsTable">
+            <table class="table table--tickets" id="ticketsTable">
               <thead>
               <tr>
-                <th style="width: 50px;">ID</th> <th>Дата</th>
-                <th>Імʼя</th>
-                <th>Телефон</th>
-                <th>Корпус</th>
-                <th>Кабінет</th>
-                <th>Опис</th>
-                <th>Статус</th>
-                <th class="th-actions">Дії</th>
+                <th>ID</th>
+                <th class="th-date">Дата</th>
+                <th>Імʼя</th><th>Телефон</th>
+                <th>Корпус</th><th>Кабінет</th><th>Опис</th>
+                <th>Статус</th><th class="th-actions">Дії</th>
+              </tr>
+              <tr class="filters">
+                <th><input id="tfId" class="input input--sm th-input" placeholder="#" /></th>
+                <th>
+                  <div class="date-row"><span class="date-label">З:</span><input id="tfDateFrom" class="input input--sm th-input input-date-mini" type="date" /></div>
+                  <div class="date-row"><span class="date-label">По:</span><input id="tfDateTo" class="input input--sm th-input input-date-mini" type="date" /></div>
+                </th>
+                <th><input id="tfName" class="input input--sm th-input" placeholder="Імʼя..." /></th>
+                <th><input id="tfPhone" class="input input--sm th-input" placeholder="Тел..." /></th>
+                <th><select id="tfBuilding" class="select select--sm th-input"><option value="all">Усі</option></select></th>
+                <th><input id="tfRoom" class="input input--sm th-input" placeholder="Каб..." /></th>
+                <th><input id="tfDesc" class="input input--sm th-input" placeholder="Опис..." /></th>
+                <th><select id="tfStatus" class="select select--sm th-input"><option value="all">Усі</option><option value="new">Нова</option></select></th>
+                <th></th>
               </tr>
               </thead>
               <tbody id="tbody"></tbody>
@@ -93,21 +84,49 @@
           </div>
         </section>
 
-        <!-- ADMIN ONLY: ВСІ В РОБОТІ -->
-        <section class="panel" id="panelInWork" style="margin-top:14px;" hidden>
+        <section class="panel" id="panelInWork" hidden>
           <div class="panel__head">
             <div class="panel__title">Заявки в роботі (усі)</div>
             <div class="panel__meta">В роботі: <strong id="inWorkCount">0</strong></div>
           </div>
 
           <div class="table-wrap">
-            <table class="table" id="inWorkTable">
+            <table class="table table--tickets table--tickets-work" id="inWorkTable">
               <thead>
-                <tr>
-                  <th>ID</th><th>Дата</th><th>Імʼя</th><th>Телефон</th>
-                  <th>Корпус</th><th>Кабінет</th><th>Опис</th>
-                  <th>Хто в роботі</th><th>Статус</th><th class="th-actions">Дії</th>
-                </tr>
+              <tr>
+                <th>ID</th>
+                <th class="th-date">Дата</th>
+                <th>Імʼя</th><th>Телефон</th>
+                <th>Корпус</th><th>Кабінет</th><th>Опис</th>
+                <th>Хто</th><th>Статус</th><th class="th-actions">Дії</th>
+              </tr>
+              <tr class="filters">
+                <th><input id="twfId" class="input input--sm th-input" placeholder="#" /></th>
+                <th>
+                  <div class="date-row"><span class="date-label">З:</span><input id="twfDateFrom" class="input input--sm th-input input-date-mini" type="date" /></div>
+                  <div class="date-row"><span class="date-label">По:</span><input id="twfDateTo" class="input input--sm th-input input-date-mini" type="date" /></div>
+                </th>
+                <th><input id="twfName" class="input input--sm th-input" placeholder="Імʼя..." /></th>
+                <th><input id="twfPhone" class="input input--sm th-input" placeholder="Тел..." /></th>
+                <th><select id="twfBuilding" class="select select--sm th-input"><option value="all">Усі</option></select></th>
+                <th><input id="twfRoom" class="input input--sm th-input" placeholder="Каб..." /></th>
+                <th><input id="twfDesc" class="input input--sm th-input" placeholder="Опис..." /></th>
+                <th>
+                  <select id="twfAssignee" class="select select--sm th-input">
+                    <option value="all">Усі</option>
+                    <option value="mine">Мої</option>
+                  </select>
+                </th>
+                <th>
+                  <select id="twfStatus" class="select select--sm th-input">
+                    <option value="all">Усі</option>
+                    <option value="work">В процесі</option>
+                    <option value="done">Готово</option>
+                    <option value="fail">Не виконано</option>
+                  </select>
+                </th>
+                <th></th>
+              </tr>
               </thead>
               <tbody id="inWorkTbody"></tbody>
             </table>
@@ -115,16 +134,44 @@
           </div>
         </section>
 
-        <!-- МОЇ (тільки для воркера) -->
-        <section class="panel" id="panelMy" style="margin-top:14px;">
+        <section class="panel" id="panelMy">
           <div class="panel__head">
             <div class="panel__title" id="myPanelTitle">Мої заявки</div>
             <div class="panel__meta" id="myPanelMeta">Моїх: <strong id="myCount">0</strong></div>
           </div>
 
           <div class="table-wrap">
-            <table class="table" id="myTable">
-              <thead id="myThead"></thead>
+            <table class="table table--tickets table--tickets-my" id="myTable">
+              <thead>
+              <tr>
+                <th>ID</th>
+                <th class="th-date">Дата</th>
+                <th>Імʼя</th><th>Телефон</th>
+                <th>Корпус</th><th>Кабінет</th><th>Опис</th>
+                <th>Статус</th><th class="th-actions">Дії</th>
+              </tr>
+              <tr class="filters">
+                <th><input id="tmfId" class="input input--sm th-input" placeholder="#..." /></th>
+                <th>
+                  <div class="date-row"><span class="date-label">З:</span><input id="tmfDateFrom" class="input input--sm th-input input-date-mini" type="date" /></div>
+                  <div class="date-row"><span class="date-label">По:</span><input id="tmfDateTo" class="input input--sm th-input input-date-mini" type="date" /></div>
+                </th>
+                <th><input id="tmfName" class="input input--sm th-input" placeholder="Імʼя..." /></th>
+                <th><input id="tmfPhone" class="input input--sm th-input" placeholder="Тел..." /></th>
+                <th><select id="tmfBuilding" class="select select--sm th-input"><option value="all">Усі</option></select></th>
+                <th><input id="tmfRoom" class="input input--sm th-input" placeholder="Каб..." /></th>
+                <th><input id="tmfDesc" class="input input--sm th-input" placeholder="Опис..." /></th>
+                <th>
+                  <select id="tmfStatus" class="select select--sm th-input">
+                    <option value="all">Усі</option>
+                    <option value="work">В процесі</option>
+                    <option value="done">Готово</option>
+                    <option value="fail">Не виконано</option>
+                  </select>
+                </th>
+                <th></th>
+              </tr>
+              </thead>
               <tbody id="myTbody"></tbody>
             </table>
             <div class="empty" id="myEmpty" hidden>Немає заявок</div>
@@ -132,19 +179,15 @@
         </section>
       </section>
 
-      <!-- ===== VIEW: DEVICES ===== -->
       <section class="view" id="viewDevices" hidden>
         <div class="page-head">
           <div>
             <h1 class="title">Паспорт пристроїв</h1>
-            <p class="subtitle">Пошук по корпусу/кабінету та загальний пошук.</p>
+            <p class="subtitle">Фільтри в таблиці. Локація — вибір зі списку.</p>
           </div>
-
-          <div class="tools" style="width:min(720px,100%);">
-            <input id="dBuilding" class="input input--sm" type="search" placeholder="Корпус..." />
-            <input id="dRoom" class="input input--sm" type="search" placeholder="Кабінет..." />
-            <input id="dQ" class="input input--sm" type="search" placeholder="Пошук: тип / модель / інв. № / текст..." />
+          <div class="tools">
             <button class="btn btn--ghost btn--sm" id="dRefresh" type="button">Оновити</button>
+            <button class="btn btn--primary btn--sm" id="dAddBtn" type="button">Додати пристрій</button>
           </div>
         </div>
 
@@ -153,13 +196,19 @@
             <div class="panel__title">Пристрої</div>
             <div class="panel__meta">Знайдено: <strong id="dCount">0</strong></div>
           </div>
-
           <div class="table-wrap">
-            <table class="table" id="devicesTable" style="min-width: 1200px;">
+            <table class="table table--devices" id="devicesTable">
               <thead>
-                <tr>
-                  <th>ID</th><th>Тип</th><th>Модель</th><th>Інв. №</th><th>Локація</th><th>Характеристики</th>
-                </tr>
+              <tr>
+                <th>ID</th><th>Тип</th><th>Інв. №</th><th>Локація</th><th>Характеристики</th>
+              </tr>
+              <tr class="filters">
+                <th></th>
+                <th><select id="dfType" class="select select--sm th-input"><option value="all">Усі типи</option></select></th>
+                <th><input id="dfInv" class="input input--sm th-input" type="search" placeholder="Інв..." /></th>
+                <th><select id="dfLoc" class="select select--sm th-input"><option value="all">Усі локації</option></select></th>
+                <th><input id="dfQ" class="input input--sm th-input" type="search" placeholder="Пошук..." /></th>
+              </tr>
               </thead>
               <tbody id="dTbody"></tbody>
             </table>
@@ -168,23 +217,13 @@
         </section>
       </section>
 
-      <!-- ===== VIEW: HISTORY (ADMIN) ===== -->
       <section class="view" id="viewHistory" hidden>
         <div class="page-head">
           <div>
             <h1 class="title">Журнал подій</h1>
             <p class="subtitle">Історія дій по заявках.</p>
           </div>
-
-          <div class="tools" style="width:min(760px,100%);">
-            <input id="hQ" class="input input--sm" type="search" placeholder="Пошук: #заявки / user / коментар..." />
-            <select id="hType" class="select select--sm">
-              <option value="all">Усі події</option>
-              <option value="take">Взято</option>
-              <option value="release">Відпущено</option>
-              <option value="status">Статус</option>
-              <option value="delete">Видалено</option>
-            </select>
+          <div class="tools">
             <button class="btn btn--ghost btn--sm" id="hRefresh" type="button">Оновити</button>
           </div>
         </div>
@@ -194,13 +233,35 @@
             <div class="panel__title">Події</div>
             <div class="panel__meta">Знайдено: <strong id="hCount">0</strong></div>
           </div>
-
           <div class="table-wrap">
-            <table class="table" style="min-width: 1180px;">
+            <table class="table table--history" id="historyTable">
               <thead>
-                <tr>
-                  <th>Час</th><th>Заявка</th><th>Хто</th><th>Дія</th><th>Деталі</th><th>Коментар</th>
-                </tr>
+              <tr>
+                <th class="th-date">Час</th>
+                <th class="th-id">Заявка</th>
+                <th class="th-user">Хто</th>
+                <th class="th-action">Дія</th>
+                <th>Опис проблеми</th>
+                <th>Коментар</th>
+              </tr>
+              <tr class="filters">
+                <th>
+                  <div class="date-row"><span class="date-label">Від:</span><input id="hfDateFrom" class="input input--sm th-input input-date-mini" type="date" /></div>
+                  <div class="date-row"><span class="date-label">До:</span><input id="hfDateTo" class="input input--sm th-input input-date-mini" type="date" /></div>
+                </th>
+                <th><input id="hfTicket" class="input input--sm th-input" placeholder="#" /></th>
+                <th><input id="hfWho" class="input input--sm th-input" placeholder="user..." /></th>
+                <th>
+                  <select id="hfType" class="select select--sm th-input">
+                    <option value="all">Усі</option>
+                    <option value="take">Взято</option>
+                    <option value="status">Статус</option>
+                    <option value="delete">Видалено</option>
+                  </select>
+                </th>
+                <th><input id="hfDesc" class="input input--sm th-input" placeholder="пошук опису..." /></th>
+                <th><input id="hfQ" class="input input--sm th-input" placeholder="комент..." /></th>
+              </tr>
               </thead>
               <tbody id="hTbody"></tbody>
             </table>
@@ -209,15 +270,13 @@
         </section>
       </section>
 
-      <!-- ===== VIEW: STAFF (ADMIN) ===== -->
       <section class="view" id="viewStaff" hidden>
         <div class="page-head">
           <div>
             <h1 class="title">Персонал</h1>
-            <p class="subtitle">Легкий демо-функціонал на localStorage.</p>
+            <p class="subtitle">Управління користувачами.</p>
           </div>
-
-          <div class="tools" style="width:min(760px,100%);">
+          <div class="tools">
             <input id="sUsername" class="input input--sm" type="text" placeholder="Логін" />
             <input id="sPassword" class="input input--sm" type="text" placeholder="Пароль" />
             <select id="sRole" class="select select--sm">
@@ -233,13 +292,12 @@
             <div class="panel__title">Користувачі</div>
             <div class="panel__meta">Всього: <strong id="sCount">0</strong></div>
           </div>
-
           <div class="table-wrap">
-            <table class="table" style="min-width: 980px;">
+            <table class="table table--staff">
               <thead>
-                <tr>
-                  <th>ID</th><th>Логін</th><th>Пароль</th><th>Роль</th><th class="th-actions">Дії</th>
-                </tr>
+              <tr>
+                <th>ID</th><th>Логін</th><th>Пароль</th><th>Роль</th><th class="th-actions">Дії</th>
+              </tr>
               </thead>
               <tbody id="sTbody"></tbody>
             </table>
@@ -258,7 +316,6 @@
   </main>
 </div>
 
-<!-- STATUS MODAL -->
 <div class="modal" id="statusModal" hidden>
   <div class="modal__overlay" id="statusOverlay"></div>
   <div class="modal__box">
@@ -269,28 +326,57 @@
       </div>
       <button class="iconbtn" id="statusClose" type="button">✕</button>
     </div>
-
     <div class="modal__body">
       <div class="field">
         <label class="label" for="mStatus">Статус</label>
         <select class="select" id="mStatus">
-          <option value="new">Нова</option>
           <option value="work">В процесі</option>
           <option value="done">Готово</option>
           <option value="fail">Не виконано</option>
         </select>
       </div>
-
       <div class="field">
-        <label class="label" for="mComment">Коментар (обовʼязково для “Не виконано”)</label>
-        <textarea class="input" id="mComment" rows="4"
-          placeholder="Причина / коментар (обовʼязково для “Не виконано”)"></textarea>
-        <div class="note" id="mHint"></div>
+        <label class="label" for="mComment">Коментар</label>
+        <textarea class="input" id="mComment" rows="4" placeholder="Причина / коментар"></textarea>
       </div>
-
       <div class="auth-actions">
         <button class="btn btn--primary" id="mSave" type="button">Зберегти</button>
         <button class="btn btn--ghost" id="mCancel" type="button">Скасувати</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="deviceModal" hidden>
+  <div class="modal__overlay" id="deviceOverlay"></div>
+  <div class="modal__box">
+    <div class="modal__head">
+      <div>
+        <div class="modal__title">Додати пристрій</div>
+        <div class="modal__sub">Заповни поля та збережи.</div>
+      </div>
+      <button class="iconbtn" id="deviceClose" type="button">✕</button>
+    </div>
+    <div class="modal__body">
+      <div class="field">
+        <label class="label" for="dmType">Тип</label>
+        <input class="input" id="dmType" type="text" placeholder="Напр. Laptop / PC / Monitor..." />
+      </div>
+      <div class="field">
+        <label class="label" for="dmInv">Інв. №</label>
+        <input class="input" id="dmInv" type="text" placeholder="Напр. 123123..." />
+      </div>
+      <div class="field">
+        <label class="label" for="dmLocation">Локація</label>
+        <input class="input" id="dmLocation" type="text" placeholder="Напр. Корпус А / 215" />
+      </div>
+      <div class="field">
+        <label class="label" for="dmSpecs">Характеристики</label>
+        <textarea class="input" id="dmSpecs" rows="4" placeholder="i5, 16GB RAM, SSD 512GB..."></textarea>
+      </div>
+      <div class="auth-actions">
+        <button class="btn btn--primary" id="dmSave" type="button">Зберегти</button>
+        <button class="btn btn--ghost" id="dmCancel" type="button">Скасувати</button>
       </div>
     </div>
   </div>
@@ -311,7 +397,6 @@
     themeToggle.querySelector('.theme-toggle__text').textContent = isDark ? 'Темна' : 'Світла';
     themeToggle.setAttribute('aria-pressed', String(!isDark));
   }
-
   const savedTheme = localStorage.getItem(THEME_KEY);
   applyTheme(savedTheme === 'light' ? 'light' : 'dark');
 
@@ -341,19 +426,16 @@
   /* ================= TABS ================= */
   const tabsEl = document.getElementById("tabs");
   function buildTabs(){
-    if (isAdmin) {
-      tabsEl.innerHTML = `
-          <button class="tab tab--active" data-tab="tickets" type="button">Заявки</button>
-          <button class="tab" data-tab="devices" type="button">Паспорт пристроїв</button>
-          <button class="tab" data-tab="history" type="button">Історія</button>
-          <button class="tab" data-tab="staff" type="button">Персонал</button>
-        `;
-    } else {
-      tabsEl.innerHTML = `
-          <button class="tab tab--active" data-tab="tickets" type="button">Заявки</button>
-          <button class="tab" data-tab="devices" type="button">Паспорт пристроїв</button>
-        `;
-    }
+    const commonTabs = `
+      <button class="tab tab--active" data-tab="tickets" type="button">Заявки</button>
+      <button class="tab" data-tab="devices" type="button">Паспорт пристроїв</button>
+    `;
+    const adminTabs = isAdmin ? `
+      <button class="tab" data-tab="history" type="button">Історія</button>
+      <button class="tab" data-tab="staff" type="button">Персонал</button>
+    ` : '';
+
+    tabsEl.innerHTML = commonTabs + adminTabs;
 
     tabsEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".tab");
@@ -361,16 +443,21 @@
       tabsEl.querySelectorAll(".tab").forEach(b => b.classList.remove("tab--active"));
       btn.classList.add("tab--active");
       document.querySelectorAll(".view").forEach(v => v.hidden = true);
+
       const tabName = btn.dataset.tab;
-      if (tabName === 'tickets') { document.getElementById("viewTickets").hidden = false; renderTickets(); }
-      else if (tabName === 'devices') { document.getElementById("viewDevices").hidden = false; }
-      else if (tabName === 'history') { document.getElementById("viewHistory").hidden = false; renderHistory(); }
-      else if (tabName === 'staff') { document.getElementById("viewStaff").hidden = false; renderStaff(); }
+      const viewEl = document.getElementById("view" + tabName.charAt(0).toUpperCase() + tabName.slice(1));
+      if(viewEl) viewEl.hidden = false;
+
+      if (tabName === 'tickets') renderTickets();
+      else if (tabName === 'devices') renderDevices();
+      else if (tabName === 'history') renderHistory();
+      else if (tabName === 'staff') renderStaff();
     });
   }
   buildTabs();
 
-  /* ================= TICKETS LOGIC ================= */
+  /* ================= DATA UTILS ================= */
+  const norm = (s) => (s || "").toString().toLowerCase().trim();
   const STATUS_LABEL = { new:"Нова", work:"В процесі", done:"Готово", fail:"Не виконано" };
   function statusClass(st){
     if (st === 'new') return 'status status--new';
@@ -379,25 +466,17 @@
     return 'status status--fail';
   }
 
-  const norm = (s) => (s || "").toString().toLowerCase().trim();
-  const q = document.getElementById('q');
-  const statusFilter = document.getElementById('statusFilter');
-  const assigneeFilter = document.getElementById('assigneeFilter');
+  /* ================= TICKETS LOGIC ================= */
   const refreshBtn = document.getElementById('refresh');
-  const tbody = document.getElementById('tbody');
-  const inWorkTbody = document.getElementById('inWorkTbody');
-  const myTbody = document.getElementById('myTbody');
-
   document.getElementById('panelInWork').hidden = !isAdmin;
   document.getElementById('panelMy').hidden = isAdmin;
-  assigneeFilter.hidden = !isAdmin;
 
   async function renderTickets() {
     let list = [];
     try {
       const response = await fetch('api/get_tickets.php');
-      const rawData = await response.json();
-      list = rawData.map(item => ({
+      const raw = await response.json();
+      list = raw.map(item => ({
         id: item.id,
         date: item.created_at,
         fullName: item.full_name,
@@ -410,268 +489,433 @@
       }));
     } catch (error) { console.error(error); return; }
 
-    const query = norm(q.value);
-    const st = statusFilter.value;
+    const baseBuildings = ["Адміністративний", "Туристичний", "Гуманітарний"];
+    const dbBuildings = list.map(i => i.building).filter(Boolean);
+    const uniqueBuildings = Array.from(new Set([...baseBuildings, ...dbBuildings])).sort();
 
-    // 1. ТАБЛИЦЯ: ВІЛЬНІ ЗАЯВКИ (8 стовпців)
-    const free = list.filter(t => t.status === 'new').filter(t => {
-      const text = norm([t.id, t.fullName, t.phone, t.building, t.room, t.description].join(" "));
-      const okS = (st === "all") ? true : (t.status === st);
-      return (!query || text.includes(query)) && okS;
+    const fillSelect = (id, items) => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      const saved = el.value;
+      el.innerHTML = `<option value="all">Усі</option>` + items.map(i => `<option value="${i}">${i}</option>`).join("");
+      if(Array.from(el.options).some(o => o.value === saved)) el.value = saved;
+    };
+
+    fillSelect("tfBuilding", uniqueBuildings);
+    fillSelect("twfBuilding", uniqueBuildings);
+    fillSelect("tmfBuilding", uniqueBuildings);
+
+    if(isAdmin) {
+      const assigneeEl = document.getElementById("twfAssignee");
+      const savedAssignee = assigneeEl.value;
+      const options = `<option value="all">Усі</option><option value="mine">Мої</option><option value="workers">Працівники</option>`;
+      assigneeEl.innerHTML = options;
+      if(["all", "mine", "workers"].includes(savedAssignee)) assigneeEl.value = savedAssignee;
+    }
+
+    const getFilterValues = (prefix) => ({
+      id: norm(document.getElementById(prefix + "Id")?.value),
+      dateFrom: document.getElementById(prefix + "DateFrom")?.value,
+      dateTo: document.getElementById(prefix + "DateTo")?.value,
+      name: norm(document.getElementById(prefix + "Name")?.value),
+      phone: norm(document.getElementById(prefix + "Phone")?.value),
+      building: document.getElementById(prefix + "Building")?.value || "all",
+      room: norm(document.getElementById(prefix + "Room")?.value),
+      desc: norm(document.getElementById(prefix + "Desc")?.value),
+      status: document.getElementById(prefix + "Status")?.value || "all",
+      assignee: document.getElementById(prefix + "Assignee")?.value || "all"
     });
-    tbody.innerHTML = free.map(t => rowFree(t)).join("");
+
+    const checkMatch = (t, f) => {
+      const tDate = new Date(t.date);
+      const dFrom = f.dateFrom ? new Date(f.dateFrom) : null;
+      const dTo = f.dateTo ? new Date(f.dateTo) : null;
+      if (dFrom) dFrom.setHours(0,0,0,0);
+      if (dTo) dTo.setHours(23,59,59,999);
+      if (dFrom && tDate < dFrom) return false;
+      if (dTo && tDate > dTo) return false;
+
+      if (f.building !== "all" && t.building !== f.building) return false;
+
+      if (f.assignee === "mine") { if (t.assignedTo !== user.username) return false; }
+      else if (f.assignee === "workers") { if (t.assignedTo === user.username) return false; }
+
+      const idOk = !f.id || String(t.id).includes(f.id);
+      const nameOk = !f.name || norm(t.fullName).includes(f.name);
+      const phoneOk = !f.phone || norm(t.phone).includes(f.phone);
+      const rOk = !f.room || norm(t.room).includes(f.room);
+      const dOk = !f.desc || norm(t.description).includes(f.desc);
+      const sOk = (f.status === "all") || (t.status === f.status);
+      return idOk && nameOk && phoneOk && rOk && dOk && sOk;
+    };
+
+    // 1. ВІЛЬНІ
+    const fFree = getFilterValues("tf");
+    const free = list.filter(t => t.status === 'new' && checkMatch(t, fFree));
+
+    document.getElementById('tbody').innerHTML = free.map(t => `
+    <tr>
+      <td>#${t.id}</td><td>${t.date}</td><td>${t.fullName}</td>
+      <td>${t.phone}</td><td>${t.building}</td><td>${t.room}</td>
+      <td><div class="desc-wrap" onclick="this.classList.toggle('expanded')" title="Натисніть для перегляду">${t.description}</div></td>
+      <td><span class="${statusClass(t.status)}">${STATUS_LABEL[t.status]}</span></td>
+      <td class="td-actions">
+        <button class="btn btn--ghost btn--sm js-take" data-id="${t.id}">Взяти</button>
+        ${isAdmin ? `<button class="btn btn--ghost btn--sm js-del" data-id="${t.id}">Видалити</button>` : ''}
+      </td>
+    </tr>`).join("");
     document.getElementById('count').textContent = free.length;
     document.getElementById('emptyState').hidden = free.length > 0;
 
-    // 2. ТАБЛИЦЯ: ЗАЯВКИ В РОБОТІ (10 стовпців для Адміна)
+    // 2. В РОБОТІ
     if (isAdmin) {
-      const who = assigneeFilter.value;
-      const inWork = list.filter(t => {
-        // Показуємо активні ('work') за замовчуванням
-        if (st === 'all') return t.status === 'work';
-        return t.status === st;
-      }).filter(t => {
-        const text = norm([t.id, t.fullName, t.phone, t.building, t.room, t.description, t.assignedTo].join(" "));
-        const okWho = (who === "all") || (who === "free" ? !t.assignedTo : t.assignedTo === who);
-        return (!query || text.includes(query)) && okWho;
-      });
+      const fWork = getFilterValues("twf");
+      const inWork = list.filter(t => t.status !== 'new' && checkMatch(t, fWork));
 
-      // Генеруємо рядок, що відповідає твоїм 10 заголовкам:
-      // ID | Дата | Ім'я | Телефон | Корпус | Кабінет | Опис | Хто в роботі | Статус | Дії
-      inWorkTbody.innerHTML = inWork.map(t => `
+      document.getElementById('inWorkTbody').innerHTML = inWork.map(t => `
       <tr>
-        <td>#${t.id}</td>
-        <td>${t.date}</td>
-        <td>${t.fullName}</td>
-        <td>${t.phone}</td>
-        <td>${t.building}</td>
-        <td>${t.room}</td>
-        <td class="td-desc">${t.description}</td>
+        <td>#${t.id}</td><td>${t.date}</td><td>${t.fullName}</td>
+        <td>${t.phone}</td><td>${t.building}</td><td>${t.room}</td>
+        <td><div class="desc-wrap" onclick="this.classList.toggle('expanded')" title="Натисніть для перегляду">${t.description}</div></td>
         <td><strong>${t.assignedTo || '—'}</strong></td>
         <td><span class="${statusClass(t.status)}">${STATUS_LABEL[t.status]}</span></td>
         <td class="td-actions">
-          <button class="btn btn--ghost btn--sm js-status" type="button" data-id="${t.id}">Статус</button>
-          <button class="btn btn--ghost btn--sm js-del" type="button" data-id="${t.id}" style="color:var(--danger)">Вид.</button>
+          <button class="btn btn--ghost btn--sm js-status" data-id="${t.id}">Статус</button>
+          <button class="btn btn--ghost btn--sm js-del" data-id="${t.id}" style="color:var(--danger)">Вид.</button>
         </td>
-      </tr>
-    `).join("");
-
+      </tr>`).join("");
       document.getElementById('inWorkCount').textContent = inWork.length;
       document.getElementById('inWorkEmpty').hidden = inWork.length > 0;
+    }
+    // 3. МОЇ
+    else {
+      const fMy = getFilterValues("tmf");
+      const mine = list.filter(t => t.assignedTo === user.username && checkMatch(t, fMy));
 
-    } else {
-      // 3. ТАБЛИЦЯ: МОЇ ЗАЯВКИ (Для Воркера - 9 стовпців)
-      const mine = list.filter(t => t.assignedTo === user.username).filter(t => {
-        if (st === 'all') return t.status === 'work';
-        return t.status === st;
-      }).filter(t => {
-        const text = norm([t.id, t.fullName, t.phone, t.building, t.room, t.description].join(" "));
-        return (!query || text.includes(query));
-      });
-
-      myTbody.innerHTML = mine.map(t => `
+      document.getElementById('myTbody').innerHTML = mine.map(t => `
       <tr>
-        <td>#${t.id}</td>
-        <td>${t.date}</td>
-        <td>${t.fullName}</td>
-        <td>${t.phone}</td>
-        <td>${t.building}</td>
-        <td>${t.room}</td>
-        <td class="td-desc">${t.description}</td>
+        <td>#${t.id}</td><td>${t.date}</td><td>${t.fullName}</td>
+        <td>${t.phone}</td><td>${t.building}</td><td>${t.room}</td>
+        <td><div class="desc-wrap" onclick="this.classList.toggle('expanded')" title="Натисніть для перегляду">${t.description}</div></td>
         <td><span class="${statusClass(t.status)}">${STATUS_LABEL[t.status]}</span></td>
         <td class="td-actions">
-          <button class="btn btn--ghost btn--sm js-status" type="button" data-id="${t.id}">Статус</button>
-          <button class="btn btn--ghost btn--sm js-release" type="button" data-id="${t.id}">Відпустити</button>
+          <button class="btn btn--ghost btn--sm js-status" data-id="${t.id}">Статус</button>
+          <button class="btn btn--ghost btn--sm js-release" data-id="${t.id}">Відпустити</button>
         </td>
-      </tr>
-    `).join("");
-
+      </tr>`).join("");
       document.getElementById('myCount').textContent = mine.length;
       document.getElementById('myEmpty').hidden = mine.length > 0;
     }
   }
 
-  function rowFree(t) {
-    const delBtn = isAdmin
-            ? `<button class="btn btn--ghost btn--sm js-del" type="button" data-id="${t.id}">Видалити</button>`
-            : '';
-
-    // Кількість <td> має бути рівною кількості <th> (9 стовпців)
-    return `
-    <tr data-id="${t.id}">
-      <td>#${t.id}</td> <td>${t.date}</td> <td>${t.fullName}</td> <td>${t.phone}</td> <td>${t.building}</td> <td>${t.room}</td> <td class="td-desc">${t.description}</td> <td><span class="${statusClass(t.status)}">${STATUS_LABEL[t.status]}</span></td> <td class="td-actions"> <button class="btn btn--ghost btn--sm js-take" type="button" data-id="${t.id}">Взяти</button>
-        ${delBtn}
-      </td>
-    </tr>`;
-  }
-
-  async function sendAction(action, id) {
-    if (action === 'delete' && !confirm("Видалити цю заявку?")) return;
+  /* ================= DEVICES LOGIC ================= */
+  async function renderDevices() {
     try {
-      const response = await fetch('api/ticket_actions.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, id, username: user.username })
+      const res = await fetch('api/get_devices.php');
+      const list = await res.json();
+
+      const types = Array.from(new Set(list.map(d => (d.type||"").trim()))).sort();
+      const locs = Array.from(new Set(list.map(d => (d.location||"").trim()))).sort();
+
+      const sType = document.getElementById("dfType");
+      const sLoc = document.getElementById("dfLoc");
+      const savedType = sType.value;
+      const savedLoc = sLoc.value;
+
+      sType.innerHTML = `<option value="all">Усі типи</option>` + types.map(t => `<option value="${t}">${t}</option>`).join("");
+      sLoc.innerHTML = `<option value="all">Усі локації</option>` + locs.map(l => `<option value="${l}">${l}</option>`).join("");
+
+      if(Array.from(sType.options).some(o=>o.value===savedType)) sType.value = savedType;
+      if(Array.from(sLoc.options).some(o=>o.value===savedLoc)) sLoc.value = savedLoc;
+
+      const ft = norm(sType.value || "all");
+      const fl = norm(sLoc.value || "all");
+      const fi = norm(document.getElementById("dfInv").value);
+      const fq = norm(document.getElementById("dfQ").value);
+
+      const filtered = list.filter(d => {
+        const okType = (ft === "all") || (norm(d.type) === ft);
+        const okLoc = (fl === "all") || (norm(d.location) === fl);
+        const okInv = !fi || norm(d.inv_num).includes(fi);
+        const okQ = !fq || norm(d.specs).includes(fq);
+        return okType && okLoc && okInv && okQ;
       });
-      const res = await response.json();
-      if (res.success) renderTickets();
+
+      document.getElementById("dTbody").innerHTML = filtered.map(d => `
+        <tr>
+          <td>${d.id}</td><td>${d.type}</td>
+          <td><strong>${d.inv_num}</strong></td><td>${d.location}</td>
+          <td class="td-desc">${d.specs}</td>
+        </tr>`).join("");
+
+      document.getElementById('dCount').textContent = filtered.length;
+      document.getElementById('dEmpty').hidden = filtered.length > 0;
     } catch (e) { console.error(e); }
   }
 
-  async function handleClicks(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const id = btn.dataset.id;
-    if (!id) return;
-    if (btn.classList.contains('js-take')) sendAction('take', id);
-    if (btn.classList.contains('js-del')) sendAction('delete', id);
-    if (btn.classList.contains('js-release')) sendAction('release', id);
-    if (btn.classList.contains('js-status')) openStatus(id);
-  }
+  document.getElementById('dRefresh').onclick = renderDevices;
 
-  tbody.addEventListener("click", handleClicks);
-  inWorkTbody.addEventListener("click", handleClicks);
-  myTbody.addEventListener("click", handleClicks);
-  q.addEventListener("input", renderTickets);
-  statusFilter.addEventListener("change", renderTickets);
-  assigneeFilter.addEventListener("change", renderTickets);
-  refreshBtn.addEventListener("click", renderTickets);
+  const dModal = document.getElementById('deviceModal');
+  document.getElementById('dAddBtn').onclick = () => dModal.hidden = false;
+  document.getElementById('deviceClose').onclick = () => dModal.hidden = true;
+  document.getElementById('dmCancel').onclick = () => dModal.hidden = true;
 
-  /* === STATUS MODAL LOGIC === */
-  const statusModal = document.getElementById('statusModal');
-  let currentId = null;
+  document.getElementById('dmSave').onclick = async () => {
+    const payload = {
+      type: document.getElementById('dmType').value,
+      inv: document.getElementById('dmInv').value,
+      location: document.getElementById('dmLocation').value,
+      specs: document.getElementById('dmSpecs').value
+    };
+    if(!payload.type || !payload.inv) { alert("Тип та Інв. № обов'язкові!"); return; }
 
-  function openStatus(id){
-    currentId = id;
-    document.getElementById('mTicketId').textContent = "#" + id;
-    document.getElementById('mStatus').value = "work";
-    document.getElementById('mComment').value = "";
-    statusModal.hidden = false;
-  }
-
-  function closeModal(){
-    statusModal.hidden = true;
-    currentId = null;
-  }
-
-  document.getElementById('mCancel').addEventListener("click", closeModal);
-  document.getElementById('statusClose').addEventListener("click", closeModal);
-
-  document.getElementById('mSave').addEventListener("click", async () => {
-    if (!currentId) return;
-    const status = document.getElementById('mStatus').value;
-    const comment = document.getElementById('mComment').value.trim();
-    if (status === "fail" && !comment) {
-      alert("Вкажіть коментар для статусу 'Не виконано'");
-      return;
-    }
     try {
-      const response = await fetch('api/update_status.php', {
+      const res = await fetch('api/add_device.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: currentId, status, comment, username: user.username })
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
       });
-      const res = await response.json();
-      if (res.success) { closeModal(); renderTickets(); if (!document.getElementById("viewHistory").hidden) renderHistory(); }
-    } catch (e) { console.error(e); }
-  });
+      const json = await res.json();
+      if(json.success) {
+        dModal.hidden = true;
+        document.getElementById('dmType').value = "";
+        document.getElementById('dmInv').value = "";
+        document.getElementById('dmLocation').value = "";
+        document.getElementById('dmSpecs').value = "";
+        renderDevices();
+      } else {
+        alert("Помилка: " + json.message);
+      }
+    } catch(e) { console.error(e); }
+  };
 
-  /* === STAFF & HISTORY === */
-  if (isAdmin && document.getElementById('sAdd')) {
-    document.getElementById('sAdd').addEventListener('click', async () => {
-      const username = document.getElementById('sUsername').value.trim();
-      const password = document.getElementById('sPassword').value.trim();
-      const role = document.getElementById('sRole').value;
-      if (!username || !password) { alert("Введіть логін і пароль!"); return; }
-      try {
-        const response = await fetch('api/staff.php', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ action: 'add', username, password, role })
-        });
-        const result = await response.json();
-        if (result.success) { document.getElementById('sUsername').value = ''; document.getElementById('sPassword').value = ''; await renderStaff(); }
-        else { alert("Помилка: " + (result.message || "Не вдалося додати")); }
-      } catch (e) { console.error(e); }
-    });
+  /* ================= HISTORY LOGIC ================= */
+  async function renderHistory() {
+    if(!isAdmin) return;
+    try {
+      const res = await fetch('api/get_history.php');
+      const list = await res.json();
+
+      const dateFromVal = document.getElementById("hfDateFrom").value;
+      const dateToVal = document.getElementById("hfDateTo").value;
+      const hTicket = norm(document.getElementById("hfTicket").value);
+      const hWho = norm(document.getElementById("hfWho").value);
+      const hType = document.getElementById("hfType").value || "all";
+      const hDesc = norm(document.getElementById("hfDesc").value);
+      const hQ = norm(document.getElementById("hfQ").value);
+
+      const dFrom = dateFromVal ? new Date(dateFromVal) : null;
+      const dTo = dateToVal ? new Date(dateToVal) : null;
+      if (dFrom) dFrom.setHours(0,0,0,0);
+      if (dTo) dTo.setHours(23,59,59,999);
+
+      const filtered = list.filter(log => {
+        const logDate = new Date(log.created_at);
+        if (dFrom && logDate < dFrom) return false;
+        if (dTo && logDate > dTo) return false;
+
+        const tOk = !hTicket || String(log.ticket_id).includes(hTicket.replace('#',''));
+        const usernameOrSystem = log.username ? norm(log.username) : "система";
+        const wOk = !hWho || usernameOrSystem.includes(hWho);
+        const typeOk = (hType === "all") || (log.action_type.includes(hType));
+        const descOk = !hDesc || norm(log.ticket_desc).includes(hDesc);
+        const qOk = !hQ || norm(log.comment).includes(hQ);
+
+        return tOk && wOk && typeOk && descOk && qOk;
+      });
+
+      document.getElementById('hTbody').innerHTML = filtered.map(log => {
+        const whoDisplay = log.username ? `<strong>${log.username}</strong>` : `<span style="opacity:0.5; font-style:italic;">Система</span>`;
+        let displayAction = log.action_type;
+        if(displayAction === 'create') displayAction = 'Створено';
+        if(displayAction === 'take') displayAction = 'Взяв у роботу';
+        if(displayAction === 'release') displayAction = 'Відпустив';
+        if(displayAction === 'delete') displayAction = '<span style="color:var(--danger)">Видалив</span>';
+        if(displayAction.startsWith('status:')) {
+          const s = displayAction.split(':')[1];
+          displayAction = `Статус: ${STATUS_LABEL[s] || s}`;
+        }
+        const problemDesc = log.ticket_desc ? log.ticket_desc : `<span style="opacity:0.3;">—</span>`;
+
+        return `<tr>
+        <td style="font-size:12px;">${log.created_at}</td>
+        <td>#${log.ticket_id}</td>
+        <td>${whoDisplay}</td>
+        <td>${displayAction}</td>
+        <td><div class="desc-wrap" onclick="this.classList.toggle('expanded')" title="Розгорнути">${problemDesc}</div></td>
+        <td><div class="desc-wrap" style="font-style:italic;" onclick="this.classList.toggle('expanded')" title="Розгорнути">${log.comment || ''}</div></td>
+      </tr>`;
+      }).join("");
+
+      document.getElementById('hCount').textContent = filtered.length;
+      document.getElementById('hEmpty').hidden = filtered.length > 0;
+
+    } catch(e) { console.error(e); }
   }
 
+  if(isAdmin) {
+    const hRef = document.getElementById('hRefresh');
+    if(hRef) hRef.onclick = renderHistory;
+    document.getElementById('hfDateFrom')?.addEventListener('change', renderHistory);
+    document.getElementById('hfDateTo')?.addEventListener('change', renderHistory);
+  }
+
+  /* ================= STAFF LOGIC ================= */
   async function renderStaff() {
-    if (!isAdmin) return;
+    if(!isAdmin) return;
     try {
-      const response = await fetch('api/staff.php');
-      const users = await response.json();
+      const res = await fetch('api/staff.php');
+      const users = await res.json();
       document.getElementById('sTbody').innerHTML = users.map(u => `
         <tr data-id="${u.id}">
-          <td>${u.id}</td><td><strong>${u.username}</strong><br><small>${Number(u.role)===1?'Адмін':'Працівник'}</small></td>
+          <td>${u.id}</td>
+          <td><strong>${u.username}</strong><br><small>${Number(u.role)===1?'Адмін':'Працівник'}</small></td>
           <td><input type="password" placeholder="Новий..." class="input input--sm js-pass-input"></td>
-          <td><select class="select select--sm js-role-select"><option value="1" ${Number(u.role)===1?'selected':''}>Адмін</option><option value="2" ${Number(u.role)===2?'selected':''}>Працівник</option></select></td>
-          <td class="td-actions"><button class="btn btn--ghost btn--sm js-save-user" type="button">Зберегти</button><button class="btn btn--ghost btn--sm js-del-user" type="button" style="color:var(--danger)">Видалити</button></td>
-        </tr>`).join("");
-    } catch (e) { console.error(e); }
-  }
-
-  async function renderHistory() {
-    if (!isAdmin) return;
-    try {
-      const response = await fetch('api/get_history.php');
-      const logs = await response.json();
-      const query = norm(document.getElementById('hQ').value);
-      const typeFilter = document.getElementById('hType').value;
-
-      const filteredLogs = logs.filter(log => {
-        const searchableText = norm(['#' + log.ticket_id, log.username, log.ticket_desc, log.comment].join(" "));
-        const matchesQuery = !query || searchableText.includes(query);
-        const matchesType = (typeFilter === 'all') || (typeFilter === 'status' ? log.action_type.startsWith('status:') : log.action_type === typeFilter);
-        return matchesQuery && matchesType;
-      });
-
-      document.getElementById('hTbody').innerHTML = filteredLogs.map(log => `
-        <tr><td>${log.created_at}</td><td>#${log.ticket_id}</td><td><strong>${log.username || 'Система'}</strong></td><td>${translateAction(log.action_type)}</td><td class="td-desc">${log.ticket_desc || '—'}</td><td class="history-comment">${log.comment || '—'}</td></tr>
+          <td>
+             <select class="select select--sm js-role-select">
+               <option value="1" ${Number(u.role)===1?'selected':''}>Адмін</option>
+               <option value="2" ${Number(u.role)===2?'selected':''}>Працівник</option>
+             </select>
+          </td>
+          <td class="td-actions">
+            <button class="btn btn--ghost btn--sm js-save-user">Зберегти</button>
+            <button class="btn btn--ghost btn--sm js-del-user" style="color:var(--danger)">Вид.</button>
+          </td>
+        </tr>
       `).join("");
-      document.getElementById('hCount').textContent = filteredLogs.length;
-      document.getElementById('hEmpty').hidden = filteredLogs.length > 0;
-    } catch (e) { console.error(e); }
+      document.getElementById('sCount').textContent = users.length;
+    } catch(e) { console.error(e); }
   }
-
-  function translateAction(act) {
-    const statusMap = { 'new': 'Нова', 'work': 'В процесі', 'done': 'Готово', 'fail': 'Відхилено' };
-    if (act && act.startsWith('status:')) return `Змінив статус &rarr; <b>${statusMap[act.split(':')[1]] || act.split(':')[1]}</b>`;
-    if (act === 'create') return 'Створено';
-    if (act === 'take') return 'Взяв у роботу';
-    if (act === 'release') return 'Зняв заявку';
-    if (act === 'delete') return '<span style="color:var(--danger)">Видалив</span>';
-    return act;
-  }
-
-  document.getElementById('hRefresh').addEventListener('click', renderHistory);
-  document.getElementById('hQ').addEventListener('input', renderHistory);
-  document.getElementById('hType').addEventListener('change', renderHistory);
 
   const sTbody = document.getElementById('sTbody');
-  if (sTbody) {
-    sTbody.addEventListener('click', async (e) => {
-      const btn = e.target.closest('button'); if (!btn) return;
-      const tr = btn.closest('tr'); const id = tr.dataset.id;
-      if (btn.classList.contains('js-save-user')) {
-        const password = tr.querySelector('.js-pass-input').value.trim();
+  if(sTbody) {
+    sTbody.onclick = async (e) => {
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const tr = btn.closest('tr');
+      const id = tr.dataset.id;
+
+      if(btn.classList.contains('js-save-user')) {
+        const pass = tr.querySelector('.js-pass-input').value;
         const role = tr.querySelector('.js-role-select').value;
-        try {
-          const res = await fetch('api/staff.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ action: 'update', id, password, role }) });
-          if ((await res.json()).success) { alert('Збережено!'); tr.querySelector('.js-pass-input').value = ''; renderStaff(); }
-        } catch (e) { console.error(e); }
+        await fetch('api/staff.php', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'update', id, password: pass, role})
+        });
+        tr.querySelector('.js-pass-input').value = '';
+        renderStaff();
       }
-      if (btn.classList.contains('js-del-user')) {
-        if (!confirm('Видалити?')) return;
-        try {
-          const res = await fetch('api/staff.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ action: 'delete', id }) });
-          if ((await res.json()).success) renderStaff();
-        } catch (e) { console.error(e); }
+      if(btn.classList.contains('js-del-user')) {
+        if(!confirm("Видалити користувача?")) return;
+        await fetch('api/staff.php', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'delete', id})
+        });
+        renderStaff();
       }
-    });
+    };
   }
 
+  if(isAdmin) {
+    document.getElementById('sAdd').onclick = async () => {
+      const u = document.getElementById('sUsername').value;
+      const p = document.getElementById('sPassword').value;
+      const r = document.getElementById('sRole').value;
+      if(!u || !p) return alert("Введіть логін і пароль");
+
+      await fetch('api/staff.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: 'add', username: u, password: p, role: r})
+      });
+      document.getElementById('sUsername').value = '';
+      document.getElementById('sPassword').value = '';
+      renderStaff();
+    };
+  }
+
+  /* ================= GLOBAL ACTIONS ================= */
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || !btn.dataset.id) return;
+    const id = btn.dataset.id;
+
+    // ВЗЯТИ
+    if (btn.classList.contains("js-take")) {
+      await fetch('api/ticket_actions.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action:'take', id, username:user.username})
+      });
+      renderTickets();
+    }
+    // ВІДПУСТИТИ
+    if (btn.classList.contains("js-release")) {
+      await fetch('api/ticket_actions.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action:'release', id, username:user.username})
+      });
+      renderTickets();
+    }
+    // ВИДАЛИТИ
+    if (btn.classList.contains("js-del")) {
+      if(!confirm("Видалити заявку?")) return;
+      await fetch('api/ticket_actions.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action:'delete', id, username:user.username})
+      });
+      renderTickets();
+    }
+    // СТАТУС
+    if (btn.classList.contains("js-status")) {
+      const m = document.getElementById('statusModal');
+      document.getElementById('mTicketId').textContent = "#" + id;
+      m.dataset.id = id;
+      m.hidden = false;
+    }
+  });
+
+  document.getElementById('statusClose').onclick = () => document.getElementById('statusModal').hidden = true;
+  document.getElementById('mCancel').onclick = () => document.getElementById('statusModal').hidden = true;
+
+  document.getElementById('mSave').onclick = async () => {
+    const id = document.getElementById('statusModal').dataset.id;
+    const st = document.getElementById('mStatus').value;
+    const comm = document.getElementById('mComment').value;
+    if(st === 'fail' && !comm.trim()) return alert("Для статусу 'Не виконано' коментар обов'язковий!");
+
+    await fetch('api/update_status.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id, status: st, comment: comm, username: user.username})
+    });
+    document.getElementById('statusModal').hidden = true;
+    renderTickets();
+  };
+
+  /* ================= AUTO-REFRESH ================= */
+  document.addEventListener("input", (e) => {
+    if(e.target.classList.contains("th-input")) {
+      if(e.target.id.startsWith('tf') || e.target.id.startsWith('twf') || e.target.id.startsWith('tmf')) renderTickets();
+      if(e.target.id.startsWith('df')) renderDevices();
+      if(e.target.id.startsWith('hf')) renderHistory();
+    }
+  });
+  document.addEventListener("change", (e) => {
+    if(e.target.classList.contains("th-input")) {
+      if(e.target.id.startsWith('tf') || e.target.id.startsWith('twf') || e.target.id.startsWith('tmf')) renderTickets();
+      if(e.target.id.startsWith('df')) renderDevices();
+      if(e.target.id.startsWith('hf')) renderHistory();
+    }
+  });
+
+  if(refreshBtn) refreshBtn.onclick = renderTickets;
   renderTickets();
+
 </script>
 </body>
 </html>
